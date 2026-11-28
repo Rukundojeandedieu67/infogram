@@ -1,0 +1,73 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8fafc">
+    <meta name="description" content="{% block meta_description %}Find trusted jobs, scholarships, fellowships and opportunities across Rwanda and Africa.{% endblock %}">
+    <title>{% block title %}InfoHub | Opportunities for everyone{% endblock %}</title>
+    <link rel="icon" href="{% static 'images/favicon.ico' %}" sizes="any">
+    <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'images/favicon.png' %}">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}?v=20261128">
+    <script src="{% static 'js/site.js' %}" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+        <div class="nav-wrap">
+            <a class="brand" href="{% url 'home' %}" aria-label="InfoHub home">
+                <img class="brand-logo" src="{% static 'images/infohub-logo.png' %}" alt="InfoHub — Discover opportunities. Build your future.">
+            </a>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+                <span class="sr-only">Toggle navigation</span>
+                <span></span><span></span><span></span>
+            </button>
+            <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
+                <a class="nav-link" href="{% url 'opportunity_list' %}">Explore</a>
+                <a class="nav-link" href="{% url 'opportunity_list' %}?kind=job">Jobs</a>
+                <a class="nav-link" href="{% url 'opportunity_list' %}?kind=scholarship">Scholarships</a>
+                {% if user.is_authenticated %}
+                    <a class="nav-link" href="{% url 'saved_opportunities' %}">Saved</a>
+                    <a class="nav-link nav-account" href="{% url 'account_email' %}">My account</a>
+                    <form class="nav-logout" method="post" action="{% url 'account_logout' %}">
+                        {% csrf_token %}
+                        <button class="button button-quiet" type="submit">Sign out</button>
+                    </form>
+                {% else %}
+                    <a class="nav-link nav-account" href="{% url 'account_login' %}">Sign in</a>
+                    <a class="button button-small" href="{% url 'account_signup' %}">Create account</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+    {% if messages %}
+        <div class="container message-stack" role="status" aria-live="polite">
+            {% for message in messages %}
+                <p class="message message-{{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+    <main id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <a class="brand footer-brand" href="{% url 'home' %}">
+                <img class="footer-logo" src="{% static 'images/infohub-logo.png' %}" alt="InfoHub — Discover opportunities. Build your future.">
+            </a>
+            <p>Clear, trusted opportunities for people building their future.</p>
+            <nav class="footer-links" aria-label="Information">
+                <a href="{% url 'about' %}">About</a>
+                <a href="{% url 'contact' %}">Contact</a>
+                <a href="{% url 'source_policy' %}">Source policy</a>
+                <a href="{% url 'eligibility' %}">Eligibility</a>
+                <a href="{% url 'privacy' %}">Privacy</a>
+                <a href="{% url 'terms' %}">Terms</a>
+            </nav>
+            <span class="footer-note">© {% now "Y" %} InfoHub</span>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+{% block title %}Create an account | InfoHub{% endblock %}
+{% block content %}
+<section class="auth-section container">
+    <div class="auth-card">
+        <p class="eyebrow">Your next chapter</p>
+        <h1>Create your account</h1>
+        <p class="auth-intro">Save useful opportunities and get ready to take your next step.</p>
+        {% if google_oauth_enabled %}
+            <a class="button button-google" href="{% provider_login_url 'google' process='signup' %}"><span class="google-g" aria-hidden="true">G</span> Sign up with Google</a>
+            <div class="divider"><span>or use email</span></div>
+        {% endif %}
+        <form method="post" action="{% url 'account_signup' %}">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {{ form.as_p }}
+            {% if redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">{% endif %}
+            <button class="button button-full" type="submit">Create account</button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="{% url 'account_login' %}">Sign in</a></p>
+        <p class="auth-small">We’ll ask you to verify your email before activating your account.</p>
+    </div>
+</section>
+{% endblock %}

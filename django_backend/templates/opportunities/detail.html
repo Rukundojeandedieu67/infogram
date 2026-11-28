@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ opportunity.title }} | InfoHub{% endblock %}
+{% block meta_description %}{{ opportunity.summary }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <p class="eyebrow"><a href="{% url 'opportunity_list' %}">Explore opportunities</a> · {{ opportunity.get_kind_display }}</p>
+        <h1>{{ opportunity.title }}</h1>
+        <p>{% if opportunity.organization %}{{ opportunity.organization }} · {% endif %}{% if opportunity.country and opportunity.country|lower != opportunity.get_region_display|lower %}{{ opportunity.country }} · {% endif %}{{ opportunity.get_region_display }}</p>
+    </div>
+</section>
+<section class="section container detail-layout">
+    <article class="detail-card">
+        <p class="kind-pill">{{ opportunity.get_kind_display }}</p>
+        <h2>About this opportunity</h2>
+        <p>{{ opportunity.summary }}</p>
+        {% if opportunity.description %}<div class="detail-copy">{{ opportunity.description|linebreaks }}</div>{% endif %}
+        <h2>Eligibility</h2>
+        {% if opportunity.eligibility %}<div class="detail-copy">{{ opportunity.eligibility|linebreaks }}</div>{% else %}<p>Check the original source for eligibility requirements.</p>{% endif %}
+        <h2>Application instructions</h2>
+        {% if opportunity.application_instructions %}<div class="detail-copy">{{ opportunity.application_instructions|linebreaks }}</div>{% else %}<p>Follow the application instructions on the original source page.</p>{% endif %}
+        <a class="button" href="{{ opportunity.source_url }}" target="_blank" rel="noopener noreferrer">Open original source <span aria-hidden="true">↗</span></a>
+    </article>
+    <aside class="detail-sidebar">
+        <section class="detail-card" aria-labelledby="details-heading">
+            <h2 id="details-heading">At a glance</h2>
+            <dl class="opportunity-facts">
+                <dt>Organization</dt><dd>{% if opportunity.organization %}{{ opportunity.organization }}{% else %}See original source{% endif %}</dd>
+                <dt>Location</dt><dd>{% if opportunity.country and opportunity.country|lower != opportunity.get_region_display|lower %}{{ opportunity.country }} · {% endif %}{{ opportunity.get_region_display }}</dd>
+                <dt>Deadline</dt><dd>{% if opportunity.deadline %}{{ opportunity.deadline|date:"j F Y, H:i T" }} Kigali time{% else %}Not listed{% endif %}</dd>
+                <dt>Audience</dt><dd>{% for audience in opportunity.audiences.all %}{{ audience.name }}{% if not forloop.last %}, {% endif %}{% empty %}Not specified{% endfor %}</dd>
+                <dt>Source</dt><dd>{% if opportunity.source %}<a href="{{ opportunity.source.website }}" target="_blank" rel="noopener noreferrer">{{ opportunity.source.name }}</a>{% else %}Original source{% endif %}</dd>
+            </dl>
+        </section>
+        <section class="detail-card">
+            <h2>Save this opportunity</h2>
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'saved_opportunity_action' opportunity.slug %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    {% if saved_item %}
+                        <button class="button button-outline" type="submit" name="action" value="remove">Remove from saved</button>
+                        <p class="detail-note">Manage reminder preferences from <a href="{% url 'saved_opportunities' %}">your saved opportunities</a>. Reminders are not sent yet.</p>
+                    {% else %}
+                        <button class="button" type="submit" name="action" value="save">Save opportunity</button>
+                    {% endif %}
+                </form>
+            {% else %}
+                <p><a href="{% url 'account_login' %}?next={{ request.get_full_path|urlencode }}">Sign in</a> to save this opportunity.</p>
+            {% endif %}
+            <p class="detail-note">Eligibility and deadlines can change. Confirm the details with the original source before applying.</p>
+        </section>
+    </aside>
+</section>
+{% endblock %}

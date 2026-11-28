@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | InfoHub{% endblock %}
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <p class="eyebrow">InfoHub information</p>
+        <h1>{{ title }}</h1>
+        <p>{{ intro }}</p>
+    </div>
+</section>
+<section class="section container content-page{% if page_slug == 'about' %} about-page{% endif %}">
+    {% if draft_notice %}
+        <p class="policy-notice" role="note">Draft for owner review. This page must be reviewed and approved before public launch.</p>
+    {% endif %}
+    {% for heading, body in sections %}
+        <section>
+            <h2>{{ heading }}</h2>
+            <p>{{ body }}</p>
+        </section>
+    {% endfor %}
+    {% if page_slug == "about" %}
+        <div class="about-purpose-grid">
+            <article class="about-purpose about-vision"><p class="eyebrow">Our vision</p><h2>{{ vision }}</h2></article>
+            <article class="about-purpose"><p class="eyebrow">Our mission</p><p>{{ mission }}</p></article>
+        </div>
+        <section class="about-values">
+            <h2>Our values</h2>
+            <div class="value-list">{% for value in values %}<span><i aria-hidden="true">✓</i>{{ value }}</span>{% endfor %}</div>
+        </section>
+        <blockquote class="about-commitment">InfoHub exists because opportunity should be easier for everyone to discover—and easier to act on.</blockquote>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Saved opportunities | InfoHub{% endblock %}
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <p class="eyebrow">Your shortlist</p>
+        <h1>Saved opportunities</h1>
+        <p>Keep useful listings together and choose whether you want a future deadline reminder.</p>
+    </div>
+</section>
+<section class="section container">
+    <div class="opportunity-grid">
+        {% for saved_item in saved_items %}
+            <article class="opportunity-card">
+                <div class="card-topline"><span class="kind-pill">{{ saved_item.opportunity.get_kind_display }}</span><span class="region-label">{% if saved_item.opportunity.country and saved_item.opportunity.country|lower != saved_item.opportunity.get_region_display|lower %}{{ saved_item.opportunity.country }} · {% endif %}{{ saved_item.opportunity.get_region_display }}</span></div>
+                <h2>{% if saved_item.opportunity_is_public %}<a href="{% url 'opportunity_detail' saved_item.opportunity.slug %}">{{ saved_item.opportunity.title }}</a>{% else %}{{ saved_item.opportunity.title }}{% endif %}</h2>
+                {% if saved_item.opportunity.organization %}<p class="organization">{{ saved_item.opportunity.organization }}</p>{% endif %}
+                {% if saved_item.opportunity_is_public %}
+                    <p>{{ saved_item.opportunity.summary }}</p>
+                    <p class="saved-deadline">{% if saved_item.opportunity.deadline %}Deadline {{ saved_item.opportunity.deadline|date:"j M Y, H:i T" }} Kigali time{% else %}No deadline listed{% endif %}</p>
+                    <form class="reminder-form" method="post" action="{% url 'saved_opportunity_action' saved_item.opportunity.slug %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_reminder">
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="reminder_requested" {% if saved_item.reminder_requested %}checked{% endif %}>
+                            <span>Remember that I want a deadline reminder</span>
+                        </label>
+                        <p class="detail-note">This preference is saved, but reminder emails are not enabled or sent yet.</p>
+                        <button class="button button-outline" type="submit">Save preference</button>
+                    </form>
+                {% else %}
+                    <p class="detail-note">This listing is no longer available on InfoHub. Remove it from your saved list.</p>
+                {% endif %}
+                <form class="card-action" method="post" action="{% url 'saved_opportunity_action' saved_item.opportunity.slug %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="remove">
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="button button-quiet" type="submit">Remove saved opportunity</button>
+                </form>
+            </article>
+        {% empty %}
+            <div class="empty-state">
+                <span class="empty-icon" aria-hidden="true">☆</span>
+                <h2>No saved opportunities yet</h2>
+                <p>Save a listing to keep it here while you compare your options.</p>
+                <a class="button button-outline" href="{% url 'opportunity_list' %}">Explore opportunities</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
